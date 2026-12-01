@@ -156,3 +156,36 @@ The pipeline has four stages:
 - `evaluate` is independent of `train` in the DVC graph. It reads prepared test data, final-test code, and `selection.run_id` plus the image/evaluation settings. It loads the selected MLflow Run and writes test metrics and the confusion matrix.
 
 Small report files use `cache: false` so they remain normal Git-visible files. Prepared images/manifests and `models/model.pt` use DVC cache. `reports/test_metrics.json` is a DVC metric and is uncached, while `reports/test_confusion_matrix.png` is an uncached report artifact.
+
+# Milestone 5 - Record what each MLflow Run used
+
+## Provenance manifest
+
+`src/provenance.py` builds `reports/run_manifest.json` at the start of a training Run. It records:
+
+- Git commit SHA and whether the working tree is dirty.
+- The SHA-256 identity of the prepared train and validation manifests.
+- Python, PyTorch, torchvision, DVC and MLflow versions.
+- OS/platform and the CUDA runtime when available.
+- Compute device, random seed, image size, training settings and augmentation settings.
+- The MLflow Run ID.
+
+The manifest is written before model, summary or chart outputs are created, and is both a local report and an MLflow artifact.
+
+## MLflow Run logging
+
+`src/train.py` logs the required Run parameters, registers `data/processed/manifests/train.csv` as the `bean-training` Dataset input with `label` as the target, logs four validation/training metrics at every epoch, logs `training_seconds`, and artifacts. The final model is moved to CPU in evaluation mode, exported with `serialization_format="pickle"` and `code_paths=["src"]`, and logged as `bean-cnn` with a signature, input example and `class_names`/`image_size` metadata.
+
+## Milestone 5 verification
+
+```text
+$ uv run --locked pytest -q
+...................                                                   [100%]
+19 passed
+```
+
+## Engineering checkpoint 4
+
+- Git records the saved source code, configuration and commit history, together with the `data/raw.dvc` pointer and DVC/pipeline configuration.
+- DVC records data and pipeline file identities and versions, including raw/prepared data objects and DVC-managed generated outputs.
+- MLflow records each training Run's parameters, training Dataset input, epoch metrics, training time, artifacts and logged model/signature/metadata.
