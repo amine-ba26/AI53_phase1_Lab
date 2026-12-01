@@ -1,0 +1,38 @@
+# Milestone 0 - Starter Audit
+
+## Audit of the starter
+
+| # | File or setting | Problem observed | Suggested fix |
+|---:|---|---|---|
+| 1 | `src/reproducibility.py` | Python, NumPy and PyTorch random seeds, worker seeds and the shuffle generator were not implemented; repeated runs could draw different values. | Implement seed setup for Python, NumPy, CPU/CUDA PyTorch and cuDNN, then use a seeded `torch.Generator` and worker seed function in `src/data.py`. |
+| 2 | `src/validate_data.py` | The core data-quality gate was a `NotImplementedError`, so missing splits, extra/empty classes, wrong counts and unreadable images could reach preparation or training. | Check exact splits/classes/counts, fully call Pillow's `Image.load()`, reject empty classes and produce a deterministic JSON report. |
+| 3 | `src/provenance.py` | Run provenance was not captured, so code revision, data identity, package versions, hardware and settings would not identify a training execution. | Capture Git and environment metadata, training-data identity, settings and the MLflow Run ID in `reports/run_manifest.json`. |
+| 4 | `src/train.py` | Parameters, metrics, dataset input, artifacts and the final signed/logged model were TODOs; a local `models/model.pt` alone did not explain how or from which data it was produced. | Complete the MLflow logging in run order, including manifest creation before generated outputs, epoch metrics and a CPU model signature with metadata. |
+| 5 | `params.yaml`, `selection.run_id` | The final selection authority is an external Run ID, but it starts empty and can point to a Run not matching the current data or image configuration unless validated. | Select and record a run only after validation comparison, and require the evaluator to check status, experiment, image size and data identity. |
+| 6 | `src/evaluate.py` | Test evaluation must remain a separate, final branch and must not be used for model selection. The initial setup has no recorded selection; using test data during training or comparison would leak the test set. | Keep TRAIN validation-only, set `selection.run_id` only after validation selection, and evaluate once with `EVALUATE`. |
+| 7 | `.gitignore` | Local environments, raw/processed data, MLflow state and model artifacts are ignored without necessarily recording their corresponding Git/DVC pointers or MLflow server state. | Keep `.venv/`, MLflow local state and raw images untracked, track `data/raw.dvc`, DVC outputs and small Git-tracked reports/configuration deliberately. |
+| 8 | `pyproject.toml` / `uv.lock` | Dependency ranges alone do not freeze an environment; package resolution could change unless the project is synchronized through the lock. | Use `uv.lock` with `uv sync --locked` and `uv run --locked` for setup and every lab command. |
+| 9 | `src/data.py` | Worker and shuffle reproducibility depend on implementations in `src/reproducibility.py`; augmentation and normalization are also run-time behavior that must be preserved exactly. | Verify seeded loader behavior and preserve the base RGB resize/normalization contract used by preparation and evaluation. |
+| 10 | `data/processed/` and `reports/` pipeline boundaries | Generated images, manifests, checkpoints and reports need different storage rules; caching every report would make code-only changes less usable. | Track prepared data/checkpoints in DVC cache, and use `cache: false` for small Git-visible report files. |
+
+## Engineering checkpoint 1
+
+A working `models/model.pt` is insufficient evidence of reproducibility because a weight file does not record the source code revision, dependency versions, raw/prepared data identity, split boundaries, random seed, augmentation, hyperparameters, training order, hardware or MLflow Run. It can be loaded and produce outputs while remaining impossible to reconstruct or compare with the original experiment. Reproducible evidence requires those inputs and configuration to be reconstructible from Git, DVC and MLflow.
+
+## Initial repository observations
+
+```text
+$ git branch --show-current
+main
+
+$ git remote -v
+origin  https://github.com/amine-ba26/AI53_pahse1_Lab.git (fetch)
+origin  https://github.com/amine-ba26/AI53_pahse1_Lab.git (push)
+
+$ git status --short
+?? LAB_REPORT.md
+?? src/provenance.py
+?? src/reproducibility.py
+?? src/train.py
+?? src/validate_data.py
+```
