@@ -269,3 +269,11 @@ Running stage 'train':
 - Training time: `54.4972 seconds`
 
 Compared with Run A, the lower learning rate missed the prediction: Run B reached lower accuracy and macro-F1. It also completed more quickly, but its smaller parameter updates appear to have underfit or not converged sufficiently within four epochs. The loss and validation scores improve throughout Run B, so a difference in the stopping point or a longer training run could explain part of the gap. The result does not establish that `0.0003` is worse generally.
+
+# Milestone 7 - Compare three controlled runs
+
+## Run C setup
+
+Run A is the baseline: learning rate `0.001`, dropout `0.30`, batch size `32`, four epochs, seed `42`, image size `96`, and augmentation disabled.
+
+For Run C, restore Run A's learning rate to `0.001` and change only dropout from `0.30` to `0.50`. The expected effect is stronger regularization, which may reduce overfitting but can also slow learning or underfit in a short four-epoch run. Compare final-epoch validation macro-F1 as the primary metric, with accuracy, validation loss and training time as context.
