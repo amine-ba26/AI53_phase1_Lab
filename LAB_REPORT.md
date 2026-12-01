@@ -295,3 +295,11 @@ The logged Run parameters confirm the intended controlled comparisons: B differs
 Macro-F1 is the primary metric because it gives each of the three classes equal weight. B and C have the same overall accuracy (0.6165), but validation confusion counts differ: B's per-class recalls are 0.4318, 0.7111 and 0.7045; C's are 0.4091, 0.6667 and 0.7727 for angular leaf spot, bean rust and healthy respectively. Equal accuracy therefore does not mean the models make the same class-specific errors. Macro-F1 captures the balance across classes better than accuracy alone.
 
 The epoch charts add context to the final score. Training and validation losses decrease throughout all three runs. B's validation accuracy and macro-F1 improve each epoch, consistent with slower progress under the lower learning rate. C reaches its best validation accuracy (0.6541) and macro-F1 (0.6511) at epoch 3, then both fall at epoch 4 even as validation loss continues to decrease. The project logs the final epoch model, so this is a limitation of the current selection procedure. The choice below follows the predeclared rule and compares final-epoch macro-F1, rather than choosing a favorable epoch after inspecting results.
+
+# Milestone 8 - Select and test one model
+
+## Selected model
+
+Select Run A, `cad5583a0786478998192c36d2847e02`. Its final-epoch validation macro-F1 is 0.6254, the highest of the three controlled runs; it also has the highest final-epoch validation accuracy at 0.6391. The tie-break rule was not needed. The limitation is that this comparison uses one seed, four epochs and a 133-image validation set, so it does not establish performance across seeds or datasets.
+
+The selection is recorded in `params.yaml`. The previously generated final test outputs identify this same Run A and match the prepared train/validation data identity; they are retained as the final evaluation evidence rather than used to select the model.
