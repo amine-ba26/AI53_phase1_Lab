@@ -36,3 +36,36 @@ $ git status --short
 ?? src/train.py
 ?? src/validate_data.py
 ```
+
+# Milestone 1 - Make training repeatable
+
+## Environment roles
+
+- `pyproject.toml` declares the project's direct dependencies, supported Python range and dependency groups. It describes what the project needs, but it is not itself the exact resolved environment.
+- `uv.lock` records the resolved package versions and sources so the same dependencies can be restored consistently. The lab uses `uv run --locked` and `uv sync --locked` to prevent lockfile drift and to use the CPU PyTorch sources.
+- `.venv/` is the local project environment selected by Python and Pylance. It is ignored by Git because virtual-environment files are machine-specific and can be reconstructed from `uv.lock`.
+
+## Reproducibility implementation
+
+`src/reproducibility.py` now:
+
+1. Seeds Python's `random` module.
+2. Seeds NumPy with a value in NumPy's supported range.
+3. Seeds PyTorch CPU generation.
+4. Seeds all CUDA devices and enables cuDNN deterministic mode with benchmarking disabled when CUDA is available.
+5. Seeds DataLoader workers from PyTorch's worker seed.
+6. Creates a separately seeded `torch.Generator` for repeatable DataLoader shuffling.
+
+`src/data.py` uses that generator for `train_loader` shuffling and passes `seed_worker` as the worker initialization function.
+
+## Milestone 1 verification
+
+```text
+$ uv run --locked pytest -q tests/test_reproducibility.py
+...                                                                      [100%]
+3 passed
+```
+
+## Engineering checkpoint 2
+
+`random_state=42` does not guarantee bit-for-bit identical results on every CPU, GPU or software stack. A seed makes random draws repeatable within a compatible environment, but different hardware libraries, GPU kernels, PyTorch/CUDA builds, floating-point behavior, thread scheduling and package versions can change numerical results. CUDA has additional nondeterministic kernels and therefore requires deterministic settings or, for strict guarantees, an explicitly controlled environment and hardware-compatible implementation. The seed should be treated as controlled experiment input, not proof of cross-platform bitwise identity.
