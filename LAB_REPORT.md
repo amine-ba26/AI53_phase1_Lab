@@ -277,3 +277,21 @@ Compared with Run A, the lower learning rate missed the prediction: Run B reache
 Run A is the baseline: learning rate `0.001`, dropout `0.30`, batch size `32`, four epochs, seed `42`, image size `96`, and augmentation disabled.
 
 For Run C, restore Run A's learning rate to `0.001` and change only dropout from `0.30` to `0.50`. The expected effect is stronger regularization, which may reduce overfitting but can also slow learning or underfit in a short four-epoch run. Compare final-epoch validation macro-F1 as the primary metric, with accuracy, validation loss and training time as context.
+
+The Run C settings were committed as `0b3c4d7` before the recorded training run. DVC verified the configuration and the final run was logged as `5a028c4833c841479b53ea7a91506f48`. An earlier exploratory run used the same Run C settings; the table below uses the post-setup run as the official Run C.
+
+The existing DVC lock already described the exploratory Run C, so `dvc repro --force train` was used after committing the setup to create the official post-commit Run C. DVC consequently reran VALIDATE and PREPARE as well; the quality and preparation outputs remained unchanged. A subsequent ordinary `dvc repro train` skipped all three stages. The Run C provenance manifest records `git.dirty: true` because outputs from the earlier exploratory run and final evaluation were pending when this official run started.
+
+## Final-epoch comparison
+
+| Run | Run ID | Learning rate | Dropout | Augmentation | Batch size | Seed | Val. accuracy | Val. macro-F1 | Val. loss | Training time |
+|---|---|---:|---:|---|---:|---:|---:|---:|---:|---:|
+| A (baseline) | `cad5583a0786478998192c36d2847e02` | 0.001 | 0.30 | off | 32 | 42 | 0.6391 | **0.6254** | 0.8328 | 127.66 s |
+| B (lower LR) | `52148c1585344051a01080026d469955` | 0.0003 | 0.30 | off | 32 | 42 | 0.6165 | 0.6091 | 0.8927 | 54.50 s |
+| C (higher dropout) | `5a028c4833c841479b53ea7a91506f48` | 0.001 | 0.50 | off | 32 | 42 | 0.6165 | 0.6068 | 0.8395 | 115.85 s |
+
+The logged Run parameters confirm the intended controlled comparisons: B differs from A only in learning rate; C differs from A only in dropout. All three use the same prepared train/validation identity, image size, batch size, epoch count, random seed and augmentation setting.
+
+Macro-F1 is the primary metric because it gives each of the three classes equal weight. B and C have the same overall accuracy (0.6165), but validation confusion counts differ: B's per-class recalls are 0.4318, 0.7111 and 0.7045; C's are 0.4091, 0.6667 and 0.7727 for angular leaf spot, bean rust and healthy respectively. Equal accuracy therefore does not mean the models make the same class-specific errors. Macro-F1 captures the balance across classes better than accuracy alone.
+
+The epoch charts add context to the final score. Training and validation losses decrease throughout all three runs. B's validation accuracy and macro-F1 improve each epoch, consistent with slower progress under the lower learning rate. C reaches its best validation accuracy (0.6541) and macro-F1 (0.6511) at epoch 3, then both fall at epoch 4 even as validation loss continues to decrease. The project logs the final epoch model, so this is a limitation of the current selection procedure. The choice below follows the predeclared rule and compares final-epoch macro-F1, rather than choosing a favorable epoch after inspecting results.

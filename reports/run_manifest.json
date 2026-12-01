@@ -8,9 +8,9 @@
     "image_size": 96,
     "training": {
       "batch_size": 32,
-      "dropout": 0.3,
+      "dropout": 0.5,
       "epochs": 4,
-      "learning_rate": 0.0003,
+      "learning_rate": 0.001,
       "random_state": 42
     }
   },
@@ -28,11 +28,11 @@
   },
   "execution": {
     "device": "cpu",
-    "mlflow_run_id": "52148c1585344051a01080026d469955",
+    "mlflow_run_id": "5a028c4833c841479b53ea7a91506f48",
     "random_state": 42
   },
   "git": {
-    "commit": "eae08e31ad98ac1395d8a21594be8ef8bd914bef",
+    "commit": "0b3c4d710a537f5e96c68984a34f96e096e6bef0",
     "dirty": true
   }
 }
