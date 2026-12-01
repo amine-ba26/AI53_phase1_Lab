@@ -69,3 +69,47 @@ $ uv run --locked pytest -q tests/test_reproducibility.py
 ## Engineering checkpoint 2
 
 `random_state=42` does not guarantee bit-for-bit identical results on every CPU, GPU or software stack. A seed makes random draws repeatable within a compatible environment, but different hardware libraries, GPU kernels, PyTorch/CUDA builds, floating-point behavior, thread scheduling and package versions can change numerical results. CUDA has additional nondeterministic kernels and therefore requires deterministic settings or, for strict guarantees, an explicitly controlled environment and hardware-compatible implementation. The seed should be treated as controlled experiment input, not proof of cross-platform bitwise identity.
+
+# Milestone 2 - Extract and track the images
+
+## Dataset verification
+
+The included offline archives were extracted and verified without downloading:
+
+```text
+$ uv run --locked python scripts/download_dataset.py --archive-dir dataset-archives
+train.zip: SHA-256 OK
+validation.zip: SHA-256 OK
+test.zip: SHA-256 OK
+train     : 1034 images OK
+validation:  133 images OK
+test:       128 images OK
+Dataset ready in data/raw/.
+
+$ uv run --locked python scripts/check_dataset.py
+[train]
+  angular_leaf_spot     345
+  bean_rust             348
+  healthy               341
+  TOTAL                1034 (expected 1034)
+
+[validation]
+  angular_leaf_spot      44
+  bean_rust              45
+  healthy                44
+  TOTAL                 133 (expected 133)
+
+[test]
+  angular_leaf_spot      43
+  bean_rust              43
+  healthy                42
+  TOTAL                 128 (expected 128)
+```
+
+The DVC pointer is `data/raw.dvc`. The raw image directory remains ignored by Git and is tracked by DVC.
+
+## Engineering checkpoint 3
+
+- The Git remote stores source code, configuration, the DVC pointer files and commit history; it does not store the DVC-managed image bytes.
+- The DVC remote stores the content-addressed raw/processed/generated data objects that DVC manages.
+- `git push` does not transfer DVC-managed raw images; `dvc push data/raw.dvc` transfers them to the configured DVC remote.
