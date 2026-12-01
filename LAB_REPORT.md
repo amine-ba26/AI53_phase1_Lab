@@ -303,3 +303,30 @@ The epoch charts add context to the final score. Training and validation losses 
 Select Run A, `cad5583a0786478998192c36d2847e02`. Its final-epoch validation macro-F1 is 0.6254, the highest of the three controlled runs; it also has the highest final-epoch validation accuracy at 0.6391. The tie-break rule was not needed. The limitation is that this comparison uses one seed, four epochs and a 133-image validation set, so it does not establish performance across seeds or datasets.
 
 The selection is recorded in `params.yaml`. The previously generated final test outputs identify this same Run A and match the prepared train/validation data identity; they are retained as the final evaluation evidence rather than used to select the model.
+
+## Final test evidence
+
+- Selected Run ID: `cad5583a0786478998192c36d2847e02`
+- Test accuracy: `0.6484`
+- Test macro-F1: `0.6445`
+- Training/validation data identity: `8fa943ff6c17a3c874d2b152e9d7980602a5cd50c0d8156625bd00590a3d8c6c`
+- Test recalls: angular leaf spot `0.53`, bean rust `0.60`, healthy `0.81`.
+- Confusion counts, rows = true class and columns = predicted class in the order angular leaf spot, bean rust, healthy: `[[23, 10, 10], [7, 26, 10], [2, 6, 34]]`.
+
+After committing the selection, `dvc repro evaluate` reported that EVALUATE was unchanged and skipped. The existing outputs were already generated for Run A and their saved Run ID and data identity match the selection. They were kept as final test evidence; the test set was not used for model selection.
+
+## Final checks
+
+```text
+$ uv run --locked pytest -q
+19 passed
+
+$ uv run --locked dvc status
+Data and pipelines are up to date.
+
+$ uv run --locked dvc metrics show
+reports/test_metrics.json
+  selected_run_id: cad5583a0786478998192c36d2847e02
+  test_accuracy: 0.64844
+  test_macro_f1: 0.64448
+```
