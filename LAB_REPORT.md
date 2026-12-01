@@ -143,3 +143,16 @@ train: 1034
 validation: 133
 test: 128
 ```
+
+# Milestone 4 - Design the DVC pipeline
+
+## Stage dependencies and outputs
+
+The pipeline has four stages:
+
+- `validate` reads `data/raw`, the validator and the Python environment, and writes `reports/data_quality.json`.
+- `prepare` reads `data/raw`, the quality report and `data.image_size`. It writes prepared train, validation and test images, manifests and `reports/data_summary.json`.
+- `train` reads prepared data and the training code, and uses individual training, augmentation, compute and tracking settings. It writes the local checkpoint, training reports and MLflow run artifacts/provenance.
+- `evaluate` is independent of `train` in the DVC graph. It reads prepared test data, final-test code, and `selection.run_id` plus the image/evaluation settings. It loads the selected MLflow Run and writes test metrics and the confusion matrix.
+
+Small report files use `cache: false` so they remain normal Git-visible files. Prepared images/manifests and `models/model.pt` use DVC cache. `reports/test_metrics.json` is a DVC metric and is uncached, while `reports/test_confusion_matrix.png` is an uncached report artifact.
