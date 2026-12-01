@@ -125,22 +125,22 @@ stages:
         train.batch_size: 32
         train.dropout: 0.3
         train.epochs: 4
-        train.learning_rate: 0.001
+        train.learning_rate: 0.0003
         train.random_state: 42
     outs:
     - path: models/model.pt
       hash: md5
-      md5: 8e1940d542fdc350907c50272558969a
+      md5: 8c1012e7f821c756ad33f77de416fa03
       size: 98673
     - path: reports/run_manifest.json
       hash: md5
-      md5: 93ae29d465390dfa6dc4e579322ff7d7
-      size: 886
+      md5: e2bacc10840b37628576f9f658b8b55b
+      size: 887
     - path: reports/train_summary.json
       hash: md5
-      md5: 6c5652fab765648b13d8ddb8135ee2d8
+      md5: 8c59bb922d2feb1e12b2c1048a24d50a
       size: 247
     - path: reports/training_curves.png
       hash: md5
-      md5: 4954d7760312a01a65ec9052184c8986
-      size: 98347
+      md5: 2dd9215b0548168aaf79ce0446a2dbf6
+      size: 112560

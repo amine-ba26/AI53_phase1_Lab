@@ -242,3 +242,30 @@ Stage 'train' didn't change, skipping
 ```
 
 A comment-only validator edit reran VALIDATE and reused PREPARE and TRAIN because the report content stayed unchanged.
+
+## Run B recomputation check
+
+| Check | VALIDATE | PREPARE | TRAIN | EVALUATE |
+|---|---|---|---|---|
+| Lower `train.learning_rate` from `0.001` to `0.0003` | REUSED | REUSED | RERUN | NOT RUN |
+
+Relevant DVC output:
+
+```text
+$ uv run --locked dvc repro train
+'data/raw.dvc' didn't change, skipping
+Stage 'validate' didn't change, skipping
+Stage 'prepare' didn't change, skipping
+Running stage 'train':
+> uv run --locked python -m src.train
+```
+
+## Run B record
+
+- MLflow Run ID: `52148c1585344051a01080026d469955`
+- Controlled change: `train.learning_rate=0.0003`
+- Final validation accuracy: `0.6165`
+- Final validation macro-F1: `0.6091`
+- Training time: `54.4972 seconds`
+
+Compared with Run A, the lower learning rate missed the prediction: Run B reached lower accuracy and macro-F1. It also completed more quickly, but its smaller parameter updates appear to have underfit or not converged sufficiently within four epochs. The loss and validation scores improve throughout Run B, so a difference in the stopping point or a longer training run could explain part of the gap. The result does not establish that `0.0003` is worse generally.
