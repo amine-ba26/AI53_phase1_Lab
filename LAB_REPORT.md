@@ -189,3 +189,56 @@ $ uv run --locked pytest -q
 - Git records the saved source code, configuration and commit history, together with the `data/raw.dvc` pointer and DVC/pipeline configuration.
 - DVC records data and pipeline file identities and versions, including raw/prepared data objects and DVC-managed generated outputs.
 - MLflow records each training Run's parameters, training Dataset input, epoch metrics, training time, artifacts and logged model/signature/metadata.
+
+# Milestone 6 - Predict which stages need to run again
+
+## Predicted recomputation
+
+| Change | VALIDATE | PREPARE | TRAIN | EVALUATE |
+|---|---|---|---|---|
+| Change `train.learning_rate` | REUSED | REUSED | RERUN | NEEDS UPDATE |
+| Change `data.image_size` | REUSED | RERUN | RERUN | NEEDS UPDATE |
+| Edit `src/validate_data.py`; quality report stays the same | RERUN | REUSED | REUSED | NEEDS UPDATE |
+| Edit only `README.md` | REUSED | REUSED | REUSED | NEEDS UPDATE |
+
+## Engineering checkpoint 5
+
+Changing `train.learning_rate` affects a declared TRAIN parameter, so TRAIN reruns. VALIDATE and PREPARE do not use that setting, so they remain reused. EVALUATE is a separate branch and the current test evidence would no longer match the same candidate/model context, so it needs update.
+
+A comment-only edit to `src/validate_data.py` changes a VALIDATE dependency, so VALIDATE reruns. The quality report content remains identical, so PREPARE's report dependency and TRAIN inputs stay unchanged and are reused. EVALUATE remains separate and needs update because it is not being run by `dvc repro train`.
+
+## Run A baseline
+
+- MLflow Run ID: `cad5583a0786478998192c36d2847e02`
+- Default learning rate: `0.001`
+- Final validation accuracy: `0.6391`
+- Final validation macro-F1: `0.6254`
+- Training time: `127.6592 seconds`
+
+The primary validation metric selected for controlled comparison is macro-F1. Macro-F1 is appropriate for this balanced three-class problem because it evaluates each class equally and penalizes poor per-class recall/precision even if overall accuracy looks reasonable. The tie-break rule is higher validation accuracy, then lower training time, then Run ID for a documented deterministic selection.
+
+The lower learning rate is expected to produce smaller parameter updates and may make convergence slower or more stable. Its final four-epoch validation score might improve or worsen; this run is too short to assume that the smaller learning rate is generally better.
+
+## DVC recomputation checks
+
+```text
+$ uv run --locked dvc repro train
+'data/raw.dvc' didn't change, skipping
+Stage 'validate' didn't change, skipping
+Stage 'prepare' didn't change, skipping
+Stage 'train' didn't change, skipping
+Data and pipelines are up to date.
+```
+
+The unchanged rerun reused all three stages.
+
+```text
+$ uv run --locked dvc repro train
+'data/raw.dvc' didn't change, skipping
+Running stage 'validate':
+> uv run --locked python -m src.validate_data
+Stage 'prepare' didn't change, skipping
+Stage 'train' didn't change, skipping
+```
+
+A comment-only validator edit reran VALIDATE and reused PREPARE and TRAIN because the report content stayed unchanged.

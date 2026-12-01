@@ -1,0 +1,38 @@
+{
+  "configuration": {
+    "augmentation": {
+      "enabled": false,
+      "horizontal_flip": 0.5,
+      "rotation_degrees": 10
+    },
+    "image_size": 96,
+    "training": {
+      "batch_size": 32,
+      "dropout": 0.3,
+      "epochs": 4,
+      "learning_rate": 0.001,
+      "random_state": 42
+    }
+  },
+  "data": {
+    "training_data_identity": "8fa943ff6c17a3c874d2b152e9d7980602a5cd50c0d8156625bd00590a3d8c6c"
+  },
+  "environment": {
+    "cuda_runtime": "unavailable",
+    "dvc": "3.67.1",
+    "mlflow": "3.17.1",
+    "platform": "Linux-7.0.14-linuxkit-x86_64-with-glibc2.41",
+    "python": "3.12.16",
+    "torch": "2.11.0+cpu",
+    "torchvision": "0.26.0+cpu"
+  },
+  "execution": {
+    "device": "cpu",
+    "mlflow_run_id": "cad5583a0786478998192c36d2847e02",
+    "random_state": 42
+  },
+  "git": {
+    "commit": "b14ccb3b6188c5a0f883e382477e4b46f25b5e51",
+    "dirty": true
+  }
+}

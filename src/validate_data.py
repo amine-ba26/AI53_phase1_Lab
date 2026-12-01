@@ -21,6 +21,7 @@ def validate_dataset(raw_root: Path) -> dict:
 
     The report must not contain timestamps because it is a DVC output.
     """
+    # Source-only documentation does not change the generated quality report.
     raw_root = Path(raw_root)
     if not raw_root.is_dir():
         raise FileNotFoundError(f"Raw dataset root is missing: {raw_root}")
