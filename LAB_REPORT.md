@@ -113,3 +113,33 @@ The DVC pointer is `data/raw.dvc`. The raw image directory remains ignored by Gi
 - The Git remote stores source code, configuration, the DVC pointer files and commit history; it does not store the DVC-managed image bytes.
 - The DVC remote stores the content-addressed raw/processed/generated data objects that DVC manages.
 - `git push` does not transfer DVC-managed raw images; `dvc push data/raw.dvc` transfers them to the configured DVC remote.
+
+# Milestone 3 - Implement a Core data-quality gate
+
+## Validator checks
+
+`src/validate_data.py` validates that:
+
+1. `train`, `validation` and `test` exist under `data/raw`.
+2. Every split contains exactly `angular_leaf_spot`, `bean_rust` and `healthy`.
+3. Split totals match 1,034 train, 133 validation and 128 test images.
+4. Every supported image can be opened and fully decoded with Pillow's `load()`.
+5. No class or split is empty.
+6. The returned and written report is deterministic and contains no timestamps.
+
+Structural and corrupt-image failures raise `RuntimeError`, `FileNotFoundError`, `OSError` or Pillow image exceptions, allowing DVC to stop before preparation.
+
+## Milestone 3 verification
+
+```text
+$ uv run --locked pytest -q tests/test_data_validation.py tests/test_validation_contract.py
+.......                                                                      [100%]
+7 passed
+
+$ uv run --locked python -m src.validate_data
+status: PASS
+total_images: 1295
+train: 1034
+validation: 133
+test: 128
+```
